@@ -30,33 +30,6 @@ topo.classList.add("pronto");
 if(calmo){topo.classList.add("fim")}else{quadro(0);liga();$(".topo__l").onclick=()=>{t0=0;liga()}}
 new IntersectionObserver(([e])=>{visivel=e.isIntersecting;if(visivel&&!calmo)liga();const b=$(".barra");b.classList.toggle("on",!visivel);b.inert=visivel}).observe(topo);
 
-/* respirar: segurar enche, soltar esvazia; um toque curto faz o ciclo sozinho */
-const so=$(".sopro"),vi=$$(".vivo ellipse"),guia=$(".guia"),pontos=$$(".conta i"),ENCHE=4,VAZA=3.6;
-let feitas=0,fase="",p=0,soltou=false,ult=0,ini=0;
-const desenha=()=>vi.forEach((e,i)=>{const novo=fase&&i===feitas+1,s=i<=feitas?1:novo?antes(i)+(1-antes(i))*(fase==="enche"?suave(p):1):0;
- e.style.opacity=i<=feitas||novo?1:0;const sopro=fase==="enche"?suave(p):fase==="vaza"?1-suave(p):0;anel(e,i,s*(1+.05*sopro))});
-const turno=()=>{const r=$("input[name=turno]:checked");return r?" Prefiro "+(r.value==="à tarde"?"à tarde":r.value)+".":""};
-const pedido=()=>link($("[data-pedido]"),(feitas===3?"Olá! Já fiz as três respirações no site da Aya e quero marcar uma aula de pilates.":"Olá! Vi o site da Aya e quero marcar uma aula de pilates.")+turno());
-const anda=n=>{const d=Math.min(.05,(n-ult)/1000);ult=n;
- if(fase==="enche"){p=Math.min(1,p+d/ENCHE);if(p===1||(soltou&&p>=.4&&!curto)){/* soltou antes: o anel termina de abrir no fôlego que sai */inicioVaza=p;fase="vaza";p=0;guia.textContent="Solte o ar"}}
- else if(fase==="vaza"){p=Math.min(1,p+d/VAZA);if(p===1){feitas++;fase="";pontos.slice(0,feitas).forEach(x=>x.classList.add("on"));guia.textContent=["","Mais duas","Mais uma","Pronto. Vamos à aula?"][feitas];pedido();so.classList.add("livre")}}
- desenhaCom();if(fase)requestAnimationFrame(anda)};
-let curto=false,inicioVaza=1;
-const desenhaCom=()=>{desenha();if(fase==="vaza"&&inicioVaza<1){const i=feitas+1,q=suave(inicioVaza),k=q+(1-q)*suave(p);anel(vi[i],i,(antes(i)+(1-antes(i))*k)*(1+.05*q*(1-suave(p))));}};
-const comeca=()=>{if(fase)return;if(feitas===3){feitas=0;pontos.forEach(x=>x.classList.remove("on"));pedido()}
- fase="enche";p=0;soltou=false;curto=false;ini=ult=performance.now();guia.textContent="Puxe o ar";so.classList.remove("livre");requestAnimationFrame(anda)};
-const solta=()=>{if(fase!=="enche"||soltou)return;soltou=true;curto=performance.now()-ini<500};
-so.addEventListener("pointerdown",e=>{if(e.button)return;try{so.setPointerCapture(e.pointerId)}catch{}comeca()});
-so.addEventListener("pointerup",solta);
-so.addEventListener("pointercancel",()=>{if(fase==="enche"){soltou=true;curto=true}});
-so.addEventListener("contextmenu",e=>e.preventDefault());
-so.addEventListener("keydown",e=>{if((e.key===" "||e.key==="Enter")){e.preventDefault();if(!e.repeat)comeca()}});
-so.addEventListener("keyup",e=>{if(e.key===" "||e.key==="Enter"){e.preventDefault();solta()}});
-so.addEventListener("blur",()=>{if(fase==="enche"&&!soltou){soltou=true;curto=true}});
-so.addEventListener("click",e=>{if(!e.detail&&!fase){comeca();soltou=true;curto=true}});
-$$("input[name=turno]").forEach(i=>i.onchange=pedido);
-so.classList.add("livre");desenha();pedido();
-
 /* espelhos */
 const arcos=$$(".arcos button"),q=$("[data-ap]");
 const acende=b=>{arcos.forEach(x=>x.setAttribute("aria-pressed",x===b));$("[data-desc]").textContent=b.dataset.t;q.textContent="Quero uma aula "+b.dataset.em;link(q,`Olá! Vi o site da Aya e quero marcar uma aula ${b.dataset.em}.`)};
@@ -65,5 +38,8 @@ acende(arcos[0]);
 
 const o=new IntersectionObserver(l=>l.forEach(e=>{if(e.isIntersecting){e.target.classList.add("v");o.unobserve(e.target)}}),{threshold:.15});
 $$("[data-v]").forEach(e=>o.observe(e));
-window.aya={quadro,estado:()=>({feitas,fase,p})};
 })();
+/* o que tem: os itens entram uma vez */
+;(()=>{const s=document.querySelector(".oq"),g=s&&s.querySelector(".oq__g");if(!g||!("IntersectionObserver" in window))return;s.classList.add("esp");const o=new IntersectionObserver(([e])=>{if(e.isIntersecting){o.disconnect();s.classList.remove("esp")}},{threshold:.12});o.observe(g)})();
+/* barra do topo: logo pequena depois da logo grande e menu de tela cheia no celular */
+;(()=>{const b=document.querySelector(".bx"),h=b.querySelector(".bx__h"),m=document.getElementById("bx-menu"),t=document.querySelector(".topo"),a=v=>{m.hidden=!v;h.setAttribute("aria-expanded",v);h.setAttribute("aria-label",v?"Fechar menu":"Abrir menu");document.body.style.overflow=v?"hidden":"";r()},r=()=>b.classList.toggle("on",!m.hidden||scrollY>t.offsetHeight*.6);h.addEventListener("click",()=>a(m.hidden));m.querySelectorAll("a").forEach(x=>x.addEventListener("click",()=>a(false)));addEventListener("keydown",e=>{if(e.key=="Escape"&&!m.hidden){a(false);h.focus()}});matchMedia("(min-width:901px)").addEventListener("change",e=>{if(e.matches&&!m.hidden)a(false)});addEventListener("scroll",r,{passive:true});r()})();
